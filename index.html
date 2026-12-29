@@ -5,121 +5,144 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Communion Cafe, Carlingford</title>
 <meta name="description" content="Breakfast, lunch and very good coffee at 490 North Rocks Road, Carlingford. Open from 6am weekdays and 7am weekends.">
-<meta name="theme-color" content="#aea165">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='16' fill='%23591a12'/><path d='M22 8h-9a5 5 0 0 0-5 5v6a5 5 0 0 0 5 5h9v-5h-8a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2h8z' fill='%23d5c78c'/></svg>">
+<meta name="theme-color" content="#f3d57a">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='16' fill='%2364141f'/><path d='M22 8h-9a5 5 0 0 0-5 5v6a5 5 0 0 0 5 5h9v-5h-8a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2h8z' fill='%23f3d57a'/></svg>">
 <link rel="stylesheet" href="/src/style.css">
+<script>
+// The opening plays once per visit, on the home page only, so scanning a table code goes straight to ordering.
+try{if(/^#?\/?$/.test(location.hash)&&!location.search&&!sessionStorage.getItem('communion-seen')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+document.documentElement.classList.add('intro');sessionStorage.setItem('communion-seen','1');setTimeout(function(){document.documentElement.classList.remove('intro')},6000)}}catch(e){}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="nav">
-  <a class="nav-logo" href="#/" aria-label="Communion Cafe, home"><svg data-logo="line" aria-hidden="true"></svg></a>
-  <nav aria-label="Main">
-    <a href="#/menu">Menu</a>
-    <a href="#/visit">Visit</a>
-    <a class="btn btn-nav" href="#/order">Order</a>
-  </nav>
-</header>
+<!-- First visit only: the wordmark fills up, then the cover parts. -->
+<div class="doors" aria-hidden="true">
+  <i class="doors-l"></i><i class="doors-r"></i>
+  <svg class="doors-mark" viewBox="0 0 1000 311"><defs><clipPath id="doors-clip"><path class="doors-level" d=""/></clipPath></defs>
+    <g class="doors-empty" data-logo="art"></g><g clip-path="url(#doors-clip)" data-logo="art"></g></svg>
+</div>
+
+<a class="brand" href="#/" aria-label="Communion Cafe, home"><svg data-logo="line" aria-hidden="true"></svg></a>
+
+<nav class="dock" aria-label="Main">
+  <span class="dock-bubble" aria-hidden="true"></span>
+  <a href="#/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h13v5.5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10.5h1.2a2.6 2.6 0 0 1 0 5.2H17M8 3.5v2M12.5 3.5v2"/></svg><span>Home</span></a>
+  <a href="#/menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5v17M4 3.5v5a3 3 0 0 0 6 0v-5M17 20.5v-17c-2.6 1.4-3.8 4.6-3.8 9.5H17"/></svg><span>Menu</span></a>
+  <a href="#/order"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12.5H6zM8.5 10.5V7a3.5 3.5 0 0 1 7 0v3.5"/></svg><span>Order</span></a>
+  <a href="#/visit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.8-6.1-6.8-11.2a6.8 6.8 0 0 1 13.6 0C18.8 14.9 12 21 12 21zM12 12.3a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg><span>Visit</span></a>
+</nav>
 
 <main id="main" tabindex="-1">
 
 <!-- HOME -->
 <div class="page" data-page="home">
-  <section class="hero" aria-label="Welcome">
-    <div class="hero-stage">
+  <div class="opening">
+    <section class="hero" aria-label="Welcome">
+      <div class="hero-photo">
+        <img src="./src/img/two-coffees.webp" alt="Two coffees with latte art on an outdoor table in the morning sun" width="1200" height="1600" fetchpriority="high">
+        <canvas aria-hidden="true"></canvas>
+      </div>
       <h1 class="hero-word"><span class="sr">Communion Cafe</span><svg data-logo="stack" aria-hidden="true"></svg></h1>
-      <canvas class="hero-canvas" aria-hidden="true"></canvas>
-      <p class="hero-line">Every day feels like a Sunday at Nonna’s.</p>
-      <div class="hero-side">
-        <p class="open-now" data-status></p>
-        <p>490 North Rocks Road<br>Carlingford</p>
+      <div class="hero-foot">
+        <p class="hero-line">Every day feels like a Sunday at Nonna’s.</p>
+        <p class="hero-act"><a class="btn" href="#/menu">See the menu</a><a class="btn btn-line" href="#/order">Order from your table</a></p>
+        <p class="hero-where"><span class="open-now" data-status></span><br>490 North Rocks Road, Carlingford</p>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="hall" aria-label="The people and the place">
-    <div class="hall-stage">
-      <div class="hall-space"></div>
-      <div class="hall-lines">
-        <p>Come for the coffee.</p>
-        <p>Stay to break bread together.</p>
-        <p>There’s always room at the table.</p>
-      </div>
-      <div class="hall-plate" aria-hidden="true"></div>
-    </div>
-  </section>
+    <section class="say" aria-label="What we’re about">
+      <svg class="wave" data-pour viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path/></svg>
+      <p class="steam">Come for the coffee.</p>
+      <p class="steam">Stay to break bread together.</p>
+    </section>
+  </div>
 
-  <section class="susan" aria-labelledby="susan-h">
-    <canvas class="susan-canvas" aria-hidden="true"></canvas>
-    <div class="susan-copy">
-      <h2 id="susan-h">Give the table a spin</h2>
-      <div class="dish" aria-live="polite">
-        <h3 class="dish-name"></h3>
-        <p class="dish-text"></p>
-        <p class="dish-price"></p>
-      </div>
-      <div class="susan-ctl">
-        <button class="round" data-prev aria-label="Previous dish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <button class="round" data-next aria-label="Next dish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-        <a class="btn" href="#/menu">See the full menu</a>
-      </div>
+  <section class="plates" aria-labelledby="plates-h">
+    <h2 id="plates-h">On the table</h2>
+    <div class="plates-arc" aria-hidden="true"></div>
+    <div class="dish" aria-live="polite">
+      <h3 class="dish-name"></h3>
+      <p class="dish-text"></p>
     </div>
-  </section>
-
-  <section class="why" aria-labelledby="why-h">
-    <div class="why-stage">
-      <canvas class="why-bread" aria-hidden="true"></canvas>
-      <div class="why-copy">
-        <h2 id="why-h">The name comes from our faith</h2>
-        <p>We’re Christians, and for us communion is about people coming together and breaking bread.</p>
-        <p>We want this to be a safe place where everyone feels welcome, like one big family. If you haven’t been yet, think Sunday at Nonna’s: loud, full of energy, and hard to tell who’s yelling, crying or just happy.</p>
-        <p class="verse">“…breaking bread at home, they took their food with gladness.” <cite>Acts 2:46</cite></p>
-      </div>
+    <div class="plates-ctl">
+      <button class="round" data-prev aria-label="Previous dish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <p class="dish-price"></p>
+      <button class="round" data-next aria-label="Next dish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
+    <a class="btn" href="#/menu">See the full menu</a>
   </section>
 
   <section class="talk" aria-labelledby="talk-h">
-    <div class="talk-photo" data-tilt>
-      <img src="./src/img/toastie.webp" alt="A thick-cut toastie held up on a plate outside the cafe" width="1125" height="1500" loading="lazy">
-    </div>
+    <div class="talk-photo"><img src="./src/img/toastie.webp" alt="A thick-cut toastie held up on a plate outside the cafe" width="1125" height="1500" loading="lazy"></div>
     <div class="talk-copy">
+      <p class="talk-score"><strong data-count="4.9">4.9</strong><span>stars from 176 Google reviews</span></p>
       <h2 id="talk-h">People have a lot to say about the toasties</h2>
-      <p>They come up again and again in our Google reviews, right beside the Turkish eggs. 176 reviews so far, averaging 4.9 stars.</p>
+      <p>They come up again and again, right beside the Turkish eggs.</p>
       <a class="btn" href="https://share.google/PfKdTTOENeNEmfIqT" target="_blank" rel="noopener">Read the reviews</a>
-    </div>
-    <div class="talk-photo small" data-tilt>
-      <img src="./src/img/montblanc.webp" alt="A glass of cold coffee with a thick cream top and orange zest" width="1125" height="1500" loading="lazy">
     </div>
   </section>
 
-  <section class="wall" aria-labelledby="wall-h">
-    <div class="sign">
-      <h2 id="wall-h" data-status></h2>
+  <section class="room" aria-labelledby="room-h">
+    <div class="room-stage">
+      <h2 id="room-h"><span>There’s always</span> <span>room at the table</span></h2>
+      <div class="room-photo"><img src="./src/img/long-table.webp" srcset="./src/img/long-table-small.webp 1000w, ./src/img/long-table.webp 1900w" sizes="(max-aspect-ratio: 4/3) 134vh, 100vw" alt="Looking straight down on an outdoor table set with eggs, avocado toast and two coffees" width="1900" height="1425" loading="lazy"></div>
+    </div>
+  </section>
+
+  <section class="crew" aria-labelledby="crew-h">
+    <h2 id="crew-h">Behind the counter</h2>
+    <div class="strip"></div>
+  </section>
+
+  <section class="why" aria-labelledby="why-h">
+    <svg class="wave" data-pour viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path/></svg>
+    <div class="why-plate">
+      <img src="./src/img/breakfast.webp" alt="A shared breakfast with rolls, eggs, coffee and tea" width="1000" height="1000" loading="lazy">
+      <svg class="rim" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="97.4" pathLength="1"/><circle cx="100" cy="100" r="94.6" pathLength="1"/></svg>
+    </div>
+    <div class="why-copy">
+      <h2 id="why-h">The name comes from our faith</h2>
+      <p>We’re Christians, and for us communion is about people coming together and breaking bread.</p>
+      <p>We want this to be a safe place where everyone feels welcome, like one big family. If you haven’t been yet, think Sunday at Nonna’s: loud, full of energy, and hard to tell who’s yelling, crying or just happy.</p>
+      <p class="verse">“…breaking bread at home, they took their food with gladness.” <cite>Acts 2:46</cite></p>
+    </div>
+  </section>
+
+  <section class="hours" aria-labelledby="hours-h">
+    <div class="hours-copy">
+      <h2 id="hours-h" data-status></h2>
       <div data-hours></div>
-      <p class="sign-actions">
-        <a class="btn btn-light" href="https://www.google.com/maps/dir/?api=1&destination=Communion+Cafe+490+North+Rocks+Rd+Carlingford+NSW+2118" target="_blank" rel="noopener">Get directions</a>
+      <p class="actions">
+        <a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=Communion+Cafe+490+North+Rocks+Rd+Carlingford+NSW+2118" target="_blank" rel="noopener">Get directions</a>
         <a class="link" href="tel:+61481570749">0481 570 749</a>
       </p>
     </div>
+    <div class="hours-photo"><img src="./src/img/shopfront.webp" alt="People eating at the tables outside the open front window of the cafe" width="1320" height="990" loading="lazy"></div>
   </section>
 </div>
 
 <!-- MENU -->
 <div class="page" data-page="menu" hidden>
   <section class="menu-top">
-    <h1>Menu</h1>
-    <p>Breakfast, lunch and a long list of drinks.</p>
-    <a class="btn" href="#/order">Order from your table</a>
+    <div>
+      <h1>Menu</h1>
+      <p>Breakfast, lunch and a long list of drinks.</p>
+      <a class="btn" href="#/order">Order from your table</a>
+    </div>
+    <div class="menu-photo"><img src="./src/img/flatlay.webp" alt="A table covered in plates: pancakes, eggs, salads, avocado toast and coffee" width="1000" height="1500"></div>
   </section>
-  <section class="menu-body">
-    <div class="menu-list" data-food></div>
-    <div class="menu-plate" aria-hidden="true"><div class="flip"><div class="face front"></div><div class="face back"></div></div></div>
-  </section>
-  <section class="drinks" aria-labelledby="drinks-h">
-    <h2 id="drinks-h">Drinks</h2>
-    <div class="drinks-cols" data-drinks></div>
-    <p class="fine">Two prices means small and large. Card payments add 1.55%. Sundays add 10% and public holidays 15%.</p>
-  </section>
+  <nav class="jump" aria-label="Menu sections" data-jump="[data-menu-body] .group"></nav>
+  <div data-menu-body>
+    <section class="menu-list" data-food aria-label="Food"></section>
+    <section class="drinks" aria-labelledby="drinks-h">
+      <h2 id="drinks-h">Drinks</h2>
+      <div class="drinks-cols" data-drinks></div>
+      <p class="fine">Two prices means small and large. Card payments add 1.55%. Sundays add 10% and public holidays 15%.</p>
+    </section>
+  </div>
+  <div class="served" aria-hidden="true"><img alt=""></div>
 </div>
 
 <!-- VISIT -->
@@ -128,26 +151,24 @@
     <div class="visit-copy">
       <h1>Pull up a chair</h1>
       <p class="addr">490 North Rocks Road<br>Carlingford NSW 2118</p>
-      <p class="visit-actions">
+      <p class="actions">
         <a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=Communion+Cafe+490+North+Rocks+Rd+Carlingford+NSW+2118" target="_blank" rel="noopener">Get directions</a>
         <a class="link" href="tel:+61481570749">0481 570 749</a>
       </p>
     </div>
-    <div class="visit-photo" data-tilt><img src="./src/img/terrace.webp" alt="Looking straight down on an outdoor table set with breakfast and coffee" width="1100" height="1100"></div>
+    <div class="visit-photo"><img src="./src/img/shopfront.webp" alt="People eating at the tables outside the open front window of the cafe" width="1320" height="990"></div>
   </section>
-  <section class="wall" aria-label="Opening hours">
-    <div class="sign"><h2 data-status></h2><div data-hours></div></div>
-  </section>
+  <section class="visit-hours" aria-label="Opening hours"><h2 data-status></h2><div data-hours></div></section>
   <section class="visit-more">
     <div>
       <h2>Can’t stop for long?</h2>
       <p>Order ahead for pickup, or have it brought to your door.</p>
-      <p class="visit-actions">
+      <p class="actions">
         <a class="btn" href="https://heyyou.com.au/restaurant/8592/communion-cafe" target="_blank" rel="noopener">Pick up with Hey You</a>
         <a class="btn btn-line" href="https://www.ubereats.com/au/store/communion-cafe/Ben4xZQLToentSfBPTThZg" target="_blank" rel="noopener">Deliver with Uber Eats</a>
       </p>
     </div>
-    <img src="./src/img/pour.webp" alt="Two of the team pouring coffee and taking an order behind the counter" width="1000" height="1500" loading="lazy">
+    <img src="./src/img/soda.webp" alt="Finishing a house-made soda with fresh herbs" width="1000" height="1500" loading="lazy">
   </section>
 </div>
 
@@ -159,6 +180,7 @@
       <p>Choose what you’d like and pay here. We’ll bring it over.</p>
       <p class="order-note" role="status"></p>
     </section>
+    <nav class="jump" aria-label="Menu sections" data-jump="[data-order-menu] .group"></nav>
     <div class="order-body">
       <div data-order-menu></div>
       <div class="docket-wrap"><aside class="docket" aria-label="Your order"></aside></div>
@@ -193,7 +215,7 @@
   <p class="fine">Website concept prepared for Communion Cafe.</p>
 </footer>
 
-<div class="tiles" aria-hidden="true"><div class="tiles-grid"></div><svg data-logo="auto"></svg></div>
+<div class="pour" aria-hidden="true"><svg class="pour-fill" viewBox="0 0 100 100" preserveAspectRatio="none"><path/></svg><svg class="pour-mark" data-logo="stack"></svg></div>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

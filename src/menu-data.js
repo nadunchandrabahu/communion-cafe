@@ -1,4 +1,4 @@
-// Pictures and turntable blurbs. Dishes and prices live in shared/catalog.js.
+// Pictures and blurbs for the plates on the home page. Dishes and prices live in shared/catalog.js.
 import { ITEMS, dollars } from '../shared/catalog.js'
 import pancake from './tex/pancake.webp'
 import burmese from './tex/burmese.webp'
@@ -21,8 +21,8 @@ export const PICS = { calabrese, 'avo-toast': avo, pancake, burmese, 'chicken-sa
 /** Small versions for lists. */
 export const THUMBS = { calabrese: tCalabrese, 'avo-toast': tAvo, pancake: tPancake, burmese: tBurmese, 'chicken-salad': tPoached, coffee: tLatte, 'mont-blanc': tMontblanc }
 
-const dish = (id, name, text) => ({ name, text, price: dollars(ITEMS.get(id).price) })
-/** Order matches the dishes on the 3D turntable. */
+const dish = (id, name, text) => ({ name, text, pic: PICS[id], price: dollars(ITEMS.get(id).price) })
+/** The plates on the home page, in order. */
 export const TABLE = [
   dish('pancake', 'Sweet cornmeal pancake', 'Golden buttermilk pancake with berry compote and vanilla mascarpone. There is a savoury one too, with bacon and maple.'),
   dish('burmese', 'Burmese beef salad', 'Thin slices of sirloin, herbs, pickled cucumber and crushed peanuts in a green tea and tamarind dressing.'),

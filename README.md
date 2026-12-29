@@ -11,6 +11,8 @@ The `dist` copy can never take real payments. The live site needs the ordering s
 - Number of tables and card surcharge: `shared/pricing.js`
 - Animation timing: `src/motion.js` (and the two matching curves at the top of `src/style.css`)
 - Page text: `index.html`
+- Effects, one file each: `src/coffee.js` (stirring the hero coffees), `src/plates.js` (swipeable plates), `src/pour.js` (liquid edges, page change, opening), `src/strip.js` (team photos), `src/dock.js` (navigation)
+- If you replace the hero photo, update the cup positions at the top of `src/coffee.js`
 
 ## Where things came from
 - Wordmark: traced from the cafe's Instagram profile picture.

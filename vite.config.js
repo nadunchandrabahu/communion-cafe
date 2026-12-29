@@ -15,11 +15,11 @@ const classicScript = () => ({
   },
 })
 
-// The double-click copy needs its 3D textures packed into the script. Hosted sites load them as separate files.
+// The double-click copy needs the photo for the coffee effect packed into the script. Hosted sites load it as a separate file.
 const separateTextures = () => ({
   name: 'separate-textures',
   enforce: 'pre',
-  transform: (code, id) => (/src[\\/](hero|susan)\.js$/.test(id) ? { code: code.replaceAll('.webp?inline', '.webp'), map: null } : null),
+  transform: (code, id) => (/src[\\/]coffee\.js$/.test(id) ? { code: code.replaceAll('.webp?inline', '.webp'), map: null } : null),
 })
 
 export default defineConfig(({ mode }) =>
