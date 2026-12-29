@@ -156,8 +156,8 @@ export function initOrder({ still, go, scrollTop }) {
   addEventListener('pageshow', (e) => { if (e.persisted) { busy = false; paintDocket() } })
   bar.addEventListener('click', () => docket.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' }))
 
-  // The bar is only useful while the docket itself is off screen.
-  new IntersectionObserver(([e]) => bar.classList.toggle('tucked', e.isIntersecting), { rootMargin: '0px 0px -120px' }).observe(docket)
+  // The bar is only useful until you reach the docket.
+  new IntersectionObserver(([e]) => bar.classList.toggle('tucked', e.isIntersecting), { rootMargin: '99999px 0px -120px' }).observe(docket)
 
   /* after payment */
   const STEPS = [['paid', 'Received'], ['making', 'Being made'], ['ready', 'Ready']]
