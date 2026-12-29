@@ -58,16 +58,23 @@ main:focus{outline:none}
 
 /* opening */
 .opening{position:relative}
-.hero{--photo:max(75svh,45vw);position:sticky;top:0;height:100vh;height:100svh;min-height:25rem;overflow:hidden;background:var(--wall)}
+.hero{--photo:max(75svh,45vw);position:sticky;top:0;height:100vh;height:100svh;min-height:25rem;overflow:hidden;background:var(--wall);
+  /* stacked, so the wordmark only ever gets the height the text below it leaves over */
+  display:flex;flex-direction:column;gap:1.4rem;padding:clamp(4.6rem,13svh,8rem) 0 calc(clamp(3rem,9vw,8rem)*.62 + 1.2rem) var(--pad)}
 .hero-photo{position:absolute;inset:0 0 0 auto;width:var(--photo);overflow:hidden;touch-action:pan-y}
 .hero-photo img,.hero-photo canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
 .hero-photo canvas{pointer-events:none}
-.hero-word{position:absolute;left:var(--pad);top:clamp(4.6rem,13svh,8rem);width:calc(100vw - var(--pad) - var(--photo)*.62);pointer-events:none}
-.hero-word svg{width:100%}
-.hero-foot{position:absolute;left:var(--pad);bottom:calc(clamp(3rem,9vw,8rem)*.62 + 1.2rem);width:min(33rem,calc(100vw - var(--photo) - var(--pad)*2))}
+.hero-word{position:relative;flex:1 1 0;min-height:0;width:calc(100vw - var(--pad) - var(--photo)*.62);pointer-events:none}
+.hero-word svg{display:block;width:100%;height:100%}
+.hero-foot{position:relative;flex:none;width:min(33rem,calc(100vw - var(--photo) - var(--pad)*2))}
 .hero-line{font:800 clamp(1.7rem,1rem + 2.3vw,3.4rem)/.95 var(--display);letter-spacing:-.01em;text-wrap:balance}
 .hero-act{display:flex;flex-wrap:wrap;gap:.7rem;margin:clamp(.8rem,2.6svh,1.6rem) 0}
 .hero-where{line-height:1.4}
+@media (max-height:820px) and (min-width:761px) and (min-aspect-ratio:1/1){
+  /* short windows: the line runs across once, which gives the wordmark its size back */
+  .hero{padding-top:4.8rem;gap:1.1rem}
+  .hero-foot{width:min(44rem,calc(100vw - var(--photo) - var(--pad)*2))}
+}
 .open-now{font-weight:720}
 .open-now::before{content:'';display:inline-block;width:.6em;height:.6em;margin-right:.45em;border-radius:50%;background:var(--ox);opacity:.4}
 .open-now.is-open::before{opacity:1;background:#22702f}
@@ -327,11 +334,12 @@ legend,.field{font-weight:680;padding:0}
 
 /* phones, and tablets held upright: photo first, words under the thumb */
 @media (max-width:760px),(max-aspect-ratio:1/1){
-  .hero{--photo:100vw;display:flex;flex-direction:column;padding-bottom:var(--dock)}
-  .hero-word{position:relative;order:-1;left:0;top:0;width:auto;margin:calc(1.3rem + env(safe-area-inset-top)) var(--pad) -17vw;z-index:1}
+  .hero{--photo:100vw;gap:0;padding:0 0 var(--dock)}
+  .hero-word{order:-1;flex:none;width:auto;margin:calc(1.3rem + env(safe-area-inset-top)) var(--pad) -17vw;z-index:1}
+  .hero-word svg{height:auto}
   .hero-photo{position:relative;flex:1;min-height:0;margin-top:0}
   .hero-photo img,.hero-photo canvas{object-position:50% 40%}
-  .hero-foot{position:relative;left:0;bottom:0;width:auto;padding:1.1rem var(--pad) 1rem}
+  .hero-foot{width:auto;padding:1.1rem var(--pad) 1rem}
   .hero-line{font-size:clamp(1.8rem,7.8vw,3.6rem)}
   .hero-act{margin:.85rem 0 .75rem}
   .talk,.why,.hours,.visit-top,.visit-hours,.visit-more,.menu-top{grid-template-columns:minmax(0,1fr)}
@@ -411,7 +419,8 @@ legend,.field{font-weight:680;padding:0}
 }
 /* phones held sideways */
 @media (max-height:500px) and (min-aspect-ratio:1/1){
-  .hero-word{top:4.7rem;width:calc(100vw - var(--pad) - var(--photo)*.8)}
+  .hero{min-height:20rem;gap:.9rem;padding-top:4.7rem}
+  .hero-word{width:calc(100vw - var(--pad) - var(--photo)*.8)}
   .hero-line{font-size:1.5rem}
   .hero-act{margin:.5rem 0}
   .hero-act .btn{min-height:2.75rem;font-size:1rem;padding-inline:1rem}
