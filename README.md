@@ -34,6 +34,6 @@ Run `npm test` after any change to ordering. Refunds are done in the Stripe dash
 ## Demo on Netlify
 https://communion-cafe-demo.netlify.app is the full demo, hidden from search engines. Orders are shared between devices, never take money, and are deleted after three hours. The staff screen is at `/#/kitchen` and has no code, so anyone with the link can see it.
 
-To update it: `npm run build:netlify`, then `npx netlify-cli deploy --prod --no-build --dir dist-netlify`. Use `--alias preview` in place of `--prod` to try changes first.
+Once the repo is connected in Netlify, every push to `main` updates it. To publish by hand: `npm run build:netlify`, then `npx netlify-cli deploy --prod --no-build --dir dist-netlify`. Use `--alias preview` in place of `--prod` to try changes first.
 
 Only `netlify.toml` and `netlify/` belong to Netlify. The Cloudflare site ignores them, so delete both once it is live.
