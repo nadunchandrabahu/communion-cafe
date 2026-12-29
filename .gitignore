@@ -1,0 +1,10 @@
+node_modules
+.dev.vars*
+.env*
+.cloudflare
+.wrangler
+table-cards.html
+.netlify
+dist
+dist-netlify
+_source-photos
