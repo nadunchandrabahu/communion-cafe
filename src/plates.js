@@ -13,13 +13,14 @@ export function initPlates(stage, dishes, { still, onChange }) {
     return { el, turn: el.firstElementChild }
   })
   const at = { pos: 0 }
-  let gap = 1, radius = 1, shown = 0
+  let gap = 1, radius = 1, size = 0, shown = 0
 
   const wrap = (x) => ((((x + n / 2) % n) + n) % n) - n / 2
   function paint() {
     plates.forEach(({ el, turn }, i) => {
       const o = wrap(i - at.pos), a = (o * gap) / radius, near = Math.max(0, 1 - Math.abs(o))
-      const x = Math.sin(a) * radius, y = (1 - Math.cos(a)) * radius
+      const lift = Math.max(0, 1 - Math.abs(o) * 2) * size * 0.055 // the one in the middle is picked up off the curve
+      const x = Math.sin(a) * radius, y = (1 - Math.cos(a)) * radius - lift
       el.style.transform = `translate(-50%,-50%) translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${(0.7 + near * 0.3).toFixed(4)})`
       el.style.visibility = Math.abs(o) > n / 2 - 0.05 ? 'hidden' : 'visible'
       turn.style.transform = `rotate(${(o * 75).toFixed(2)}deg)` // plates roll as they travel
@@ -28,7 +29,7 @@ export function initPlates(stage, dishes, { still, onChange }) {
     if (now !== shown) onChange((shown = now))
   }
   function measure() {
-    const s = plates[0].el.offsetWidth
+    const s = (size = plates[0].el.offsetWidth)
     gap = s * (innerWidth < 760 ? 0.98 : 1.1)
     radius = Math.max(innerWidth * 1.05, s * 2.6)
     paint()

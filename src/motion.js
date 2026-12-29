@@ -32,10 +32,19 @@ export function reveal(root, wait) {
   }
 }
 
-/** Words lift off like steam: they gather out of a blur as you scroll. */
+/** Each letter drifts up as a cloud of steam, spreads out, then draws itself together. */
 export function steam(line) {
-  SplitText.create(line, { type: 'words', autoSplit: true, onSplit: (s) => gsap.fromTo(s.words,
-    { opacity: 0, filter: 'blur(18px)', yPercent: 70, scale: 1.12 },
-    { opacity: 1, filter: 'blur(0px)', yPercent: 0, scale: 1, stagger: 0.35, ease: 'power2.out', scrollTrigger: { trigger: line, start: 'top 92%', end: 'top 42%', scrub: 0.6 } }) })
+  SplitText.create(line, { type: 'words,chars', autoSplit: true, onSplit: ({ chars }) => {
+    const size = parseFloat(getComputedStyle(line).fontSize), ink = getComputedStyle(line).color
+    // The letter itself is see-through and its shadow is what you see, so blurring the shadow turns it to vapour.
+    const cloud = (em) => { const r = Math.min(110, size * em); return `0px 0px ${(r / 2).toFixed(1)}px ${ink}, 0px 0px ${r.toFixed(1)}px ${ink}` }
+    const each = 0.045, odd = (a, b) => (i) => (i % 2 ? b : a) // neighbours lean opposite ways
+    return gsap.timeline({ scrollTrigger: { trigger: line, start: 'top 78%', once: true }, onComplete: () => gsap.set(chars, { clearProps: 'color,textShadow,opacity,transform' }) })
+      .set(chars, { color: 'transparent' }, 0)
+      .fromTo(chars, { opacity: 0, x: odd(-size * 0.75, -size * 0.95), y: size * 0.75, rotation: 32, skewX: odd(-60, 60), scale: odd(0.7, 0.5) },
+        { opacity: 1, x: 0, y: 0, rotation: 0, skewX: 0, scale: 1, duration: 1.7, stagger: each, ease: 'power3.out' }, 0)
+      .fromTo(chars, { textShadow: cloud(0.25) }, { textShadow: cloud(0.8), duration: 0.6, stagger: each, ease: 'sine.out' }, 0)
+      .to(chars, { textShadow: `0px 0px 0px ${ink}, 0px 0px 0px ${ink}`, duration: 1.1, stagger: each, ease: 'power2.out' }, 0.6)
+  } })
 }
 export { gsap, ScrollTrigger }

@@ -11,7 +11,7 @@ The `dist` copy can never take real payments. The live site needs the ordering s
 - Number of tables and card surcharge: `shared/pricing.js`
 - Animation timing: `src/motion.js` (and the two matching curves at the top of `src/style.css`)
 - Page text: `index.html`
-- Effects, one file each: `src/coffee.js` (stirring the hero coffees), `src/plates.js` (swipeable plates), `src/pour.js` (liquid edges, page change, opening), `src/strip.js` (team photos), `src/dock.js` (navigation)
+- Effects, one file each: `src/coffee.js` (stirring the hero coffees), `src/plates.js` (swipeable plates), `src/pour.js` (liquid edges, page change, opening), `src/strip.js` (team photos), `src/dock.js` (navigation), `src/motion.js` (steam lettering), `src/order.js` (the plate that flies to your order)
 - If you replace the hero photo, update the cup positions at the top of `src/coffee.js`
 
 ## Where things came from
@@ -19,6 +19,8 @@ The `dist` copy can never take real payments. The live site needs the ordering s
 - Photos: the cafe's Google Business Profile. Originals are in `_source-photos`. Some may have been taken by customers, so get the owner's OK before publishing.
 - Prices: the printed menu on the Google profile.
 - "The name comes from our faith": adapted from the owner's Instagram video. The verse is from the World English Bible, which is public domain.
+
+- Animations: several are adapted from Kexsio components (paid library, rebuilt for this site). Their original source stays out of Git in `_kexsio`.
 
 ## Going live with ordering
 How it works: a customer scans the code on their table, orders and pays on Stripe's page. Stripe then sends the server a signed message. Only then does the order appear at `/#/kitchen`.

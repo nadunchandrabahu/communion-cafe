@@ -103,7 +103,7 @@ function buildScroll(page, wait) {
   ctx = gsap.context(() => {
     const root = $(`[data-page="${page}"]`)
     reveal(root, wait)
-    gsap.from('.foot-word path', { yPercent: 60, stagger: 0.05, ease: 'none', scrollTrigger: { trigger: '#main', start: 'bottom bottom', end: 'max', scrub: 0.6 } })
+    gsap.from('.foot-word path', { yPercent: 60, stagger: { each: 0.05, from: 'center' }, ease: 'none', scrollTrigger: { trigger: '#main', start: 'bottom bottom', end: 'max', scrub: 0.6 } })
     if (page !== 'home') return
 
     // Opening: the photo eases back while the coffee pours over it.
@@ -115,15 +115,17 @@ function buildScroll(page, wait) {
 
     const count = $('[data-count]'), n = { v: 0 }
     gsap.to(n, { v: +count.dataset.count, duration: 1.6, ease: 'power3.out', onUpdate: () => { count.textContent = n.v.toFixed(1) }, scrollTrigger: { trigger: count, start: 'top 85%', once: true } })
+    gsap.fromTo('.ringed path', { strokeDashoffset: 1.02 }, { strokeDashoffset: 0, duration: 2.2, delay: 0.5, ease: 'sweep', scrollTrigger: { trigger: count, start: 'top 80%', once: true } })
     gsap.fromTo('.talk-photo img', { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: '.talk', start: 'top bottom', end: 'bottom top', scrub: true } })
 
-    // The words part and the table opens out between them until it fills the screen.
-    const [a, b] = $$('.room h2 span')
-    gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: '.room', start: 'top top', end: 'bottom bottom', scrub: 0.4 } })
-      .fromTo('.room-photo', { clipPath: 'inset(33% 24% 33% 24% round 1.5rem)' }, { clipPath: 'inset(0% 0% 0% 0% round 0rem)', duration: 0.72, ease: 'power1.inOut' }, 0)
+    // The heading starts whole. The table opens from a slit between its two lines and pushes them apart.
+    const [a, b] = $$('.room h2 span'), stage = $('.room-stage')
+    const open = { duration: 0.72, ease: 'power2.inOut' }
+    gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: '.room', start: 'top top', end: 'bottom bottom', scrub: 0.4, invalidateOnRefresh: true } })
+      .fromTo('.room-photo', { clipPath: 'inset(50% 22% 50% 22% round 1.5rem)' }, { clipPath: 'inset(0% 0% 0% 0% round 0rem)', ...open }, 0)
       .fromTo('.room-photo img', { scale: 1.25 }, { scale: 1, duration: 0.72 }, 0)
-      .to(a, { y: () => -innerHeight * 0.45, duration: 0.6, ease: 'power1.in' }, 0)
-      .to(b, { y: () => innerHeight * 0.45, duration: 0.6, ease: 'power1.in' }, 0)
+      .fromTo(a, { y: () => stage.offsetHeight / 2 - a.offsetTop - a.offsetHeight }, { y: () => -a.offsetTop - a.offsetHeight, ...open }, 0)
+      .fromTo(b, { y: () => stage.offsetHeight / 2 - b.offsetTop }, { y: () => stage.offsetHeight - b.offsetTop, ...open }, 0)
       .to({}, { duration: 0.28 })
 
     gsap.from('.crew .strip-panel', { clipPath: 'inset(100% 0% 0% 0% round 1.25rem)', duration: 1.2, stagger: 0.07, scrollTrigger: { trigger: '.strip', start: 'top 80%', once: true } })

@@ -36,7 +36,7 @@ export function initOrder({ still, go, scrollTop }) {
     qty = 1
     dialog.innerHTML = `<form method="dialog">
       <button type="button" class="round close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      <h2 id="pick-h">${item.name}</h2>${item.desc ? `<p>${item.desc}</p>` : ''}
+      <div class="pick-head">${THUMBS[id] ? `<img class="pick-plate" src="${THUMBS[id]}" alt="" width="96" height="96">` : ''}<div><h2 id="pick-h">${item.name}</h2>${item.desc ? `<p>${item.desc}</p>` : ''}</div></div>
       ${(item.options ?? []).map((o) => `<fieldset><legend>${o.label}</legend><div class="chips">${o.choices.map((c, n) => `
         <label><input type="${o.many ? 'checkbox' : 'radio'}" name="${o.id}" value="${c.id}"${!o.many && !n ? ' checked' : ''}><span>${c.label}${c.price ? ` +$${dollars(c.price)}` : ''}</span></label>`).join('')}</div></fieldset>`).join('')}
       <label class="field">Anything we should know?<input name="note" maxlength="140" autocomplete="off" placeholder="No onion, extra hot"></label>
@@ -54,20 +54,40 @@ export function initOrder({ still, go, scrollTop }) {
       if (q) { qty = Math.min(12, Math.max(1, qty + +q.dataset.q)); paint() }
       if (e.target.closest('.close')) dialog.close()
     })
-    f.addEventListener('submit', () => { add({ id, qty, picks: picksFrom(f), note: new FormData(f).get('note').trim() }) })
+    f.addEventListener('submit', () => { const from = ($('.pick-plate', f) ?? $('.btn', f)).getBoundingClientRect(); add({ id, qty, picks: picksFrom(f), note: new FormData(f).get('note').trim() }, from) })
     paint()
     dialog.showModal()
+    const plate = $('.pick-plate', f)
+    if (plate && !still) gsap.from(plate, { x: -70, rotation: -150, scale: 0.72, duration: 1.1, ease: 'glide' }) // rolls in
   }
   list.addEventListener('click', (e) => { const b = e.target.closest('.item'); if (b) open(b.dataset.id) })
   dialog.addEventListener('click', (e) => e.target === dialog && dialog.close())
 
   const same = (a, b) => a.id === b.id && a.note === b.note && JSON.stringify(a.picks) === JSON.stringify(b.picks)
-  function add(l) {
+  // What you add travels to the order: the bar on phones, the docket on wider screens.
+  function fly(id, from) {
+    const to = [bar, $('h2', docket)].map((e) => e.getBoundingClientRect())[bar.offsetWidth && !bar.classList.contains('tucked') ? 0 : 1]
+    const el = document.createElement('div'), size = 72
+    el.className = 'flying'
+    if (THUMBS[id]) el.style.backgroundImage = `url("${THUMBS[id]}")`
+    el.popover = 'manual' // sits above the options sheet while that closes
+    root.append(el)
+    el.showPopover?.()
+    const x = from.left + from.width / 2 - size / 2, y = from.top + from.height / 2 - size / 2
+    gsap.set(el, { x, y })
+    gsap.timeline({ onComplete: () => el.remove() })
+      .to(el, { x: to.left + 34 - size / 2, duration: 0.75, ease: 'power1.inOut' }, 0)
+      .to(el, { y: Math.min(y, to.top) - 50, duration: 0.3, ease: 'power2.out' }, 0)
+      .to(el, { y: to.top + to.height / 2 - size / 2, duration: 0.45, ease: 'power2.in' }, 0.3)
+      .to(el, { rotation: 220, scale: 0.4, duration: 0.75, ease: 'power1.in' }, 0)
+      .fromTo([docket, bar], { y: 0 }, { keyframes: { y: [0, 7, 0] }, duration: 0.5, ease: 'power2.out' }, 0.72)
+  }
+  function add(l, from) {
     const old = cart.find((x) => same(x, l))
     if (old) old.qty = Math.min(12, old.qty + l.qty)
     else cart.push(l)
     changed()
-    if (!still) gsap.fromTo([docket, bar], { y: 14 }, { y: 0, duration: 0.9, ease: 'glide' })
+    if (!still) fly(l.id, from)
   }
   function changed() { store.set('communion-cart', cart); paintDocket() }
 
@@ -80,7 +100,8 @@ export function initOrder({ still, go, scrollTop }) {
       return
     }
     const o = priceOrder(cart)
-    bar.innerHTML = `<span>${n} ${n === 1 ? 'item' : 'items'}</span><strong>Review order, ${money(o.total)}</strong>`
+    const pics = [...new Set(cart.map((l) => l.id))].filter((id) => THUMBS[id]).slice(-3)
+    bar.innerHTML = `<span>${pics.map((id) => `<img src="${THUMBS[id]}" alt="" width="30" height="30">`).join('')}${n} ${n === 1 ? 'item' : 'items'}</span><strong>Review order, ${money(o.total)}</strong>`
     docket.innerHTML = `<h2>Your order</h2>
       <ul class="lines">${o.lines.map((l, i) => `<li><div><strong>${l.name}</strong>${l.chosen.length ? `<span>${l.chosen.join(', ')}</span>` : ''}${l.note ? `<span>“${esc(l.note)}”</span>` : ''}</div>
         <span class="money">${money(l.total)}</span>

@@ -27,24 +27,31 @@ export function initWaves(root, speed) {
 /** Coffee rises over the page, the page is swapped underneath, and it drains away upwards. */
 export function makePour(el) {
   const path = el.querySelector('.pour-fill path'), mark = [...el.querySelectorAll('.pour-mark path')]
-  const s = { top: 100, bot: 100, bend: 0 }
-  const draw = () => path.setAttribute('d', `M0 ${s.top}Q50 ${s.top - s.bend} 100 ${s.top}L100 ${s.bot}Q50 ${s.bot - s.bend} 0 ${s.bot}Z`)
+  // Each edge leans a little and ripples as it travels: calm at the start and end, fullest halfway.
+  const START = 106, END = -6, LEAN = 7, N = 28
+  const s = { top: START, bot: START, t: 0 }
+  const edge = (y) => {
+    const mid = Math.sin(Math.PI * Math.min(1, Math.max(0, (START - y) / (START - END))))
+    return Array.from({ length: N + 1 }, (_, i) => {
+      const x = i / N
+      return `${(x * 100).toFixed(2)} ${(y + LEAN * (x - 0.5) - (0.8 + 3.4 * mid) * Math.sin(x * Math.PI * 2.4 + s.t) - 9 * mid * 4 * x * (1 - x)).toFixed(2)}`
+    })
+  }
+  const draw = () => path.setAttribute('d', `M${edge(s.top).join('L')}L${edge(s.bot).reverse().join('L')}Z`)
   return async (swap) => {
-    Object.assign(s, { top: 100, bot: 101, bend: 0 })
+    Object.assign(s, { top: START, bot: START, t: 0 })
     draw()
     el.style.visibility = 'visible'
     await gsap.timeline({ onUpdate: draw })
-      .to(s, { top: -1, duration: 0.62, ease: 'sweep' }, 0)
-      .to(s, { bend: 26, duration: 0.31, ease: 'sine.out' }, 0)
-      .to(s, { bend: 0, duration: 0.31, ease: 'sine.in' }, 0.31)
+      .to(s, { top: END, duration: 0.66, ease: 'sweep' }, 0)
+      .to(s, { t: 3.2, duration: 0.66, ease: 'none' }, 0)
       .fromTo(mark, { yPercent: 120, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.55, stagger: 0.018 }, 0.24)
     swap()
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
     await gsap.timeline({ onUpdate: draw })
       .to(mark, { yPercent: -120, opacity: 0, duration: 0.3, stagger: 0.01, ease: 'power2.in' }, 0)
-      .to(s, { bot: -1, duration: 0.6, ease: 'sweep' }, 0.1)
-      .to(s, { bend: 26, duration: 0.3, ease: 'sine.out' }, 0.1)
-      .to(s, { bend: 0, duration: 0.3, ease: 'sine.in' }, 0.4)
+      .to(s, { bot: END, duration: 0.66, ease: 'sweep' }, 0.1)
+      .to(s, { t: '+=3.2', duration: 0.66, ease: 'none' }, 0.1)
     el.style.visibility = 'hidden'
   }
 }

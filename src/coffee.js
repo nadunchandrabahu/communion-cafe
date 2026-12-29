@@ -10,7 +10,7 @@ const FOCUS = [0.5, 0.4] // same as object-position in style.css
 const VERT = `attribute vec2 p; varying vec2 v; void main(){ v = p*.5+.5; v.y = 1.-v.y; gl_Position = vec4(p,0.,1.); }`
 const FRAG = `precision highp float;
 varying vec2 v; uniform sampler2D map; uniform vec2 size, off; uniform float t;
-uniform vec3 cup[2]; uniform vec4 stir[2]; // stir: touch x, touch y, twist, ripple
+uniform vec3 cup[2]; uniform vec4 stir[2], drop[2]; // stir: touch x, touch y, twist, ripple. drop: where it landed, ring size, strength
 void main(){
   vec4 c = vec4(0.);
   for (int i = 0; i < 2; i++) {
@@ -25,6 +25,10 @@ void main(){
       vec2 m = p - stir[i].xy; float d = length(m);
       float wave = sin(d*24. - t*9.) * exp(-d*2.6) * stir[i].w * hold;
       q += normalize(m + 1e-4) * wave * .05;
+      vec2 n = p - drop[i].xy; float age = drop[i].z - length(n); // how long ago the ring passed this spot
+      float ring = age > 0. ? sin(age*19.) * exp(-age*4.5) * drop[i].w * hold : 0.;
+      q += normalize(n + 1e-4) * ring * .085;
+      wave += ring * 1.5;
       vec2 uv = (q*cup[i].z + cup[i].xy) * vec2(1., ${(PHOTO.w / PHOTO.h).toFixed(5)});
       vec3 col = texture2D(map, uv).rgb + wave * .09;
       float alpha = 1. - smoothstep(.9, .99, r);
@@ -61,11 +65,12 @@ export async function initCoffee(canvas) {
   for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
   const u = (n) => gl.getUniformLocation(prog, n)
-  const loc = { size: u('size'), off: u('off'), t: u('t'), stir: u('stir') }
+  const loc = { size: u('size'), off: u('off'), t: u('t'), stir: u('stir'), drop: u('drop') }
 
   // Everything is measured in photo widths, so the cups line up however the photo is cropped.
   const ratio = PHOTO.h / PHOTO.w
-  const cups = CUPS.map((c) => ({ x: c.x, y: c.y * ratio, r: c.r, tx: 0, ty: 0, twist: 0, spin: 0, wave: 0 }))
+  const cups = CUPS.map((c) => ({ x: c.x, y: c.y * ratio, r: c.r, tx: 0, ty: 0, twist: 0, spin: 0, wave: 0, dx: 0, dy: 0, ring: 9 }))
+  const drip = (c, x, y) => { c.dx = x; c.dy = y; c.ring = 0 } // a drop lands and one ring travels out from it
   gl.uniform3fv(u('cup'), cups.flatMap((c) => [c.x, c.y, c.r]))
   let size = [1, 1], off = [0, 0]
   function fit() {
@@ -94,7 +99,7 @@ export async function initCoffee(canvas) {
       if (Math.hypot(px, py) > 1) continue
       c.tx = px
       c.ty = py
-      if (tap === 1) { c.wave = 1; c.spin += 3 }
+      if (tap === 1) { drip(c, px, py); c.spin += 2 }
       else if (last) {
         const dx = (x - last.x) / c.r, dy = (y - last.y) / c.r
         c.spin += (px * dy - py * dx) * -9 // going round the cup stirs it that way
@@ -115,8 +120,10 @@ export async function initCoffee(canvas) {
       c.twist += c.spin * dt
       c.spin += (-c.twist * 2.2 - c.spin * 1.5) * dt // milk slowly settles back into the pattern
       c.wave *= Math.exp(-1.5 * dt)
+      if (c.ring < 9) c.ring += dt * 1.5
     }
     gl.uniform4fv(loc.stir, cups.flatMap((c) => [c.tx, c.ty, c.twist, c.wave]))
+    gl.uniform4fv(loc.drop, cups.flatMap((c) => [c.dx, c.dy, c.ring, Math.max(0, 1 - c.ring / 2.6)]))
     gl.uniform1f(loc.t, (ms / 1000) % 1000)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
   }
@@ -129,5 +136,5 @@ export async function initCoffee(canvas) {
   canvas.addEventListener('webglcontextlost', () => { on = false; canvas.remove() }) // the photo underneath stays
 
   /** Gives both cups a turn, used once when the page opens. */
-  return { stir() { cups.forEach((c, i) => setTimeout(() => { c.spin += 5.5; c.wave = 0.8 }, i * 260)) } }
+  return { stir() { cups.forEach((c, i) => setTimeout(() => { c.spin += 5.5; drip(c, 0, 0) }, i * 260)) } }
 }
